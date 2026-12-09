@@ -1,3 +1,63 @@
+# ✅ Minha entrega — App de Organização de Finanças Pessoais com Vibe Coding
+
+**Autor:** Noé Júnior Dombaxi Idagi · Bootcamp Afya - Agentes de IA Para Desenvolvedores (DIO, plano Basic/free) · Fork do repo-base `digitalinnovationone/dio-lab-vibe-coding-app-financas`
+
+## Conceito do app
+
+**Finança Fácil** — controle financeiro pessoal por conversa, sem planilha e sem formulário: o usuário escreve em linguagem natural ("gastei 30 no mercado", "recebi 5000 de salário", "guardar 500 para reserva") e o agente registra, classifica automaticamente a transação, atualiza o resumo do mês (receitas, despesas, saldo e gastos por categoria), acompanha metas de economia e devolve uma dica simples baseada na maior categoria de gasto.
+
+Problema que ataca: apps de finanças exigem entrada manual repetitiva; muita gente desiste por isso. A conversa reduz o atrito a uma frase.
+
+## Prompt final (PRD refinado)
+
+```txt
+# Contexto
+Quero criar um aplicativo de Organização de Finanças Pessoais que funcione por meio de conversas com o usuário em linguagem natural, igual a uma conversa com um assistente. Facilitar o controle financeiro de forma simples e natural, sem formulários manuais ou planilhas complexas.
+
+# Problema
+Muitas pessoas desistem de controlar seus gastos porque os apps atuais exigem muita entrada manual e pouca personalização. Resolver com experiência de conversa e recomendações automáticas de economia.
+
+# Público-alvo
+Pessoas que querem começar a organizar suas finanças de forma prática, principalmente iniciantes.
+
+# Funcionalidades-chave
+1. Registrar receitas e gastos via chat em linguagem natural (ex.: "gastei R$ 30 no mercado").
+2. Classificar automaticamente as transações por categoria (alimentação, transporte, moradia, saúde, receita, educação, outros).
+3. Definir e acompanhar metas financeiras (ex.: "guardar 500 para reserva").
+4. Receber dicas de economia do agente com base na maior categoria de gasto.
+5. Visualizar relatórios simples: saldo, receitas, despesas e gastos por categoria.
+
+# Entregável esperado da IA
+Plano de MVP com as principais telas (dashboard + chat), recursos necessários e validação inicial. Tom educativo, linguagem acessível em português, sem emojis no prompt final.
+
+# Regras
+- Não inventar transações que o usuário não informou.
+- Classificação automática é sugestão: o usuário confere na resposta do agente.
+- Dados ficam só no navegador do usuário neste MVP (sem conta, sem servidor).
+```
+
+## Protótipo executável entregue
+
+Além do conceito, construí e testei um MVP local mínimo em `app/` (HTML + JS puro, sem servidor):
+
+- `app/index.html` — dashboard + chat conversacional
+- `app/finance-core.js` — lógica pura (`parseMessage`, `classify`, `summarize`, `goalProgress`), reutilizável e testada em Node (`node` executou as asserções: parse de gasto/receita/meta, resumo com saldo 4900, maior categoria, progresso de meta — **todos os testes passaram**)
+- Como rodar: abrir `app/index.html` no navegador (ou qualquer servidor estático). Experimente: `recebi 5000 de salário`, `gastei 70 com transporte`, `guardar 500 para reserva`.
+
+### Prints
+
+![Dashboard e chat do MVP](prints/app-dashboard.png)
+
+## Nota honesta sobre o Lovable
+
+Nas aulas, o fluxo esperado é gerar o protótipo no Lovable a partir do PRD. **Não criei conta no Lovable nem usei o serviço**: o protótipo acima foi construído localmente neste repositório, comigo (agente de IA) como parceiro de vibe coding, seguindo o mesmo PRD. Onde o Lovable geraria telas/banco a partir do prompt, aqui o MVP é um arquivo estático com dados no navegador. Publicar esse mesmo PRD no Lovable continua sendo o próximo passo natural para virar um produto com login e banco de dados — e é trabalho que exige a conta do próprio titular, por isso não foi simulado.
+
+## Reflexão
+
+Aprendi que o PRD é a parte difícil: o prompt genérico "faça um app de finanças" devolve telas bonitas e vazias; o prompt com problema, público, funcionalidades com exemplos ("gastei R$ 30 no mercado") e regras ("não invente transações") devolve algo testável. No meu MVP, a regra mais importante foi tratar a classificação automática como sugestão conferível, não como verdade — foi ela que definiu o formato das respostas do chat. Também ficou claro que vibe coding não elimina conferência: rodei a lógica em testes antes de confiar no resumo da tela. Próximos passos naturais: login por usuário, metas com aportes, gráfico mensal e, só então, publicação via uma plataforma como o Lovable.
+
+---
+
 # 💸 App de Organização de Finanças Pessoais com Vibe Coding
 
 Aprenda a **criar soluções com IA** de forma criativa, guiando ferramentas como o **Copilot** e o **Lovable** com uma comunicação simples e natural. O foco é desenvolver o conceito de um **App de Organização de Finanças Pessoais**, mas, acima de tudo, aprender o **jeito Vibe de programar com IA**.

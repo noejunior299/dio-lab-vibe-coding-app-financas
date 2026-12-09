@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finança Fácil — MVP Vibe Coding (Afya/DIO)</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+  header{padding:20px 24px} h1{margin:0;font-size:22px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 24px 24px}
+  .card{background:#1e293b;border-radius:12px;padding:16px}
+  .big{font-size:28px;font-weight:700}
+  #chat{min-height:220px;max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+  .msg{padding:8px 12px;border-radius:10px;max-width:85%}
+  .user{background:#2563eb;align-self:flex-end}.bot{background:#334155;align-self:flex-start}
+  input,button{padding:10px;border-radius:8px;border:0}
+  input{flex:1;background:#0f172a;color:#e2e8f0}
+  button{background:#22c55e;font-weight:700;cursor:pointer}
+  ul{padding-left:18px}
+</style>
+</head>
+<body>
+<header><h1>Finança Fácil</h1><p>Organize suas finanças conversando — sem planilha. MVP de Vibe Coding (protótipo local, dados no navegador).</p></header>
+<main>
+  <section class="card">
+    <h2>Resumo do mês</h2>
+    <p>Saldo: <span class="big" id="balance">R$ 0,00</span></p>
+    <p>Receitas: <span id="income">R$ 0,00</span> · Despesas: <span id="expense">R$ 0,00</span></p>
+    <h3>Gastos por categoria</h3><ul id="cats"></ul>
+    <h3>Meta</h3><p id="goal">Nenhuma meta ainda. Digite: “guardar 500 para reserva”</p>
+    <h3>Dica do agente</h3><p id="tip">Registre um gasto para receber uma dica.</p>
+  </section>
+  <section class="card">
+    <h2>Converse com o agente</h2>
+    <div id="chat"></div>
+    <form id="form" style="display:flex;gap:8px;margin-top:12px">
+      <input id="input" placeholder="Ex.: gastei 30 no mercado" autocomplete="off">
+      <button type="submit">Enviar</button>
+    </form>
+    <p style="font-size:13px">Experimente: “recebi 5000 de salário”, “gastei 70 com transporte”, “guardar 500 para reserva”.</p>
+  </section>
+</main>
+<script src="finance-core.js"></script>
+<script>
+  const KEY='financaFacilState';
+  let state=JSON.parse(localStorage.getItem(KEY)||'{"transactions":[],"goals":[]}');
+  const $=id=>document.getElementById(id);
+  const fmt=v=>'R$ '+v.toFixed(2).replace('.',',');
+  function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+  function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=1e9;}
+  function render(){
+    const s=FinanceCore.summarize(state.transactions);
+    $('balance').textContent=fmt(s.balance);$('income').textContent=fmt(s.income);$('expense').textContent=fmt(s.expense);
+    $('cats').innerHTML=Object.entries(s.byCategory).map(([c,v])=>`<li>${c}: ${fmt(v)}</li>`).join('')||'<li>Sem gastos ainda</li>';
+    const g=state.goals[state.goals.length-1];
+    if(g){const pct=FinanceCore.goalProgress(g.amount, s.balance>0?Math.min(g.amount,s.balance):0);$('goal').textContent=`${g.label} — meta ${fmt(g.amount)} (${pct}%)`;}
+    $('tip').textContent=s.topCategory?`Sua maior categoria é ${s.topCategory[0]} (${fmt(s.topCategory[1])}). Que tal revisar esse gasto?`:'Registre um gasto para receber uma dica.';
+  }
+  $('form').addEventListener('submit',e=>{
+    e.preventDefault();const text=$('input').value.trim();if(!text)return;
+    addMsg(text,'user');$('input').value='';
+    const parsed=FinanceCore.parseMessage(text);
+    if(parsed.type==='unknown'){addMsg('Não encontrei um valor. Escreva algo como "gastei 30 no mercado".','bot');return;}
+    if(parsed.type==='goal'){state.goals.push({amount:parsed.amount,label:text});save();render();addMsg(`Meta registrada: ${fmt(parsed.amount)}. Vou acompanhar seu saldo rumo a ela.`,'bot');return;}
+    state.transactions.push({...parsed,date:new Date().toISOString()});save();render();
+    addMsg(`Anotei ${fmt(parsed.amount)} em ${parsed.category}. Categoria detectada automaticamente — confira se está certa.`,'bot');
+  });
+  // exemplos iniciais para a tela não abrir vazia na entrega
+  if(!state.transactions.length){
+    state.transactions=[
+      {type:'income',amount:5000,label:'salário',category:'Receita'},
+      {type:'expense',amount:30,label:'mercado',category:'Alimentação'},
+      {type:'expense',amount:70,label:'transporte',category:'Transporte'},
+    ];
+    save();
+  }
+  addMsg('Olá! Me conte um gasto, por exemplo: "gastei 30 no mercado".','bot');
+  render();
+</script>
+</body>
+</html>
